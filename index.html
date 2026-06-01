@@ -1,0 +1,750 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Store Intelligence｜煮叶 TEASURE</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body class="locked">
+    <section id="loginScreen" class="login-screen" aria-label="Store Intelligence 入口">
+      <div class="login-center">
+        <p class="login-kicker">TEASURE · STORE MODEL</p>
+        <h1 class="login-title">
+          <span>Store</span>
+          <span>Intelligence</span>
+        </h1>
+        <p class="login-version">PRIVATE EDITION · V2.0</p>
+        <form id="loginForm" class="login-form">
+          <span class="login-lock" aria-hidden="true">□</span>
+          <input id="loginPassword" type="password" inputmode="numeric" autocomplete="current-password" placeholder="Enter password" aria-label="输入密码" />
+          <button type="submit" aria-label="进入">→</button>
+        </form>
+        <p id="loginError" class="login-error" hidden>密码错误，请重新输入</p>
+        <div class="login-device" aria-label="版本选择">
+          <span>SELECT VERSION</span>
+          <div>
+            <strong>DESKTOP</strong>
+            <em>MOBILE</em>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="dashboard-frame">
+      <aside class="app-sidebar" aria-label="看板板块">
+        <div class="sidebar-kicker">TEASURE · STORE INTELLIGENCE</div>
+        <div class="sidebar-brand">
+          <span>Store</span>
+          <span>Intelligence</span>
+        </div>
+        <div class="sidebar-version">PRIVATE EDITION · V2.0</div>
+        <nav class="sidebar-nav" aria-label="板块列表">
+          <button class="sidebar-nav-item active" type="button" data-dashboard-target="business">
+            <span>经营模拟</span>
+          </button>
+          <button class="sidebar-nav-item" type="button" data-dashboard-target="cycle">
+            <span>周期模拟</span>
+          </button>
+          <button class="sidebar-nav-item" type="button" data-dashboard-target="compare">
+            <span>多店对比</span>
+          </button>
+          <button class="sidebar-nav-item" type="button" data-dashboard-target="location">
+            <span>选址分析</span>
+          </button>
+        </nav>
+        <div class="sidebar-foot">
+          <button id="logoutButton" class="sidebar-foot-button" type="button" aria-label="退出登陆">
+            <span aria-hidden="true">↪</span>
+            <strong>退出登陆</strong>
+          </button>
+          <button id="undoButton" class="sidebar-icon-button" type="button" aria-label="撤回上一步操作">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M8 7H4V3" />
+              <path d="M4.7 7.2A8 8 0 1 1 6.9 16" />
+            </svg>
+          </button>
+        </div>
+      </aside>
+
+      <main id="top" class="app-shell">
+        <section id="businessSection" class="dashboard-section active" data-dashboard-section="business">
+          <header class="topbar">
+        <div class="brand-head">
+          <div class="brand-lockup" aria-label="煮叶 TEASURE">
+            <span class="brand-cn">煮叶</span>
+            <span class="brand-en">TEASURE</span>
+          </div>
+          <div class="title-block">
+            <p class="eyebrow">FROM TEA PLANTATION TO STORE P&L</p>
+            <h1>经营模拟</h1>
+          </div>
+        </div>
+          </header>
+
+          <section class="kpi-grid top-kpi-grid" aria-label="核心指标">
+        <article class="kpi-card">
+          <span>月营业额</span>
+          <strong id="grossSalesKpi">¥0</strong>
+          <small id="salesFormula">AT x ADT x 天数</small>
+        </article>
+        <article class="kpi-card">
+          <span>EBITA</span>
+          <strong id="ebitdaKpi">¥0</strong>
+          <small id="ebitdaMarginKpi" class="kpi-ratio"><span>0.0%</span> of Net Revenue</small>
+        </article>
+        <article class="kpi-card">
+          <span>门店利润</span>
+          <strong id="storeProfitKpi">¥0</strong>
+          <small id="storeMarginKpi" class="kpi-ratio"><span>0.0%</span> of Gross Sales</small>
+        </article>
+        <article class="kpi-card">
+          <span>回本周期</span>
+          <strong id="paybackKpi">0.0 月</strong>
+          <small id="paybackNote">以 EBITA 估算</small>
+        </article>
+          </section>
+
+          <section class="assumption-pnl-grid">
+        <aside class="assumption-panel" aria-label="经营假设">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">OPERATING ASSUMPTIONS</p>
+              <h2>经营假设</h2>
+            </div>
+            <div class="panel-actions">
+              <select id="storeSelect" class="store-select" aria-label="选择门店">
+                <option value="">新门店</option>
+              </select>
+              <button id="assumptionSave" class="ghost-button" type="button">保存数据</button>
+              <button id="formulaToggle" class="ghost-button" type="button" aria-expanded="false">计算公式</button>
+            </div>
+          </div>
+
+          <div id="formulaPanel" class="formula-panel" hidden>
+            <p>月营业额 = AT 平均客单价 × ADT 日均客单数 × 月经营天数</p>
+            <p>净收入 = 月营业额 × (1 - 税率)</p>
+            <p>除税率与租售比外，物料、人力、其他运营、总部管理费按净收入 Net Revenue 为占比口径计算。</p>
+            <p>外卖服务费 = 月营业额 × 外卖收入占比 × 外卖服务费率</p>
+            <p>租赁成本可按固定金额，或按租售比 = 租赁成本 ÷ 月营业额（扣税前）计算。</p>
+            <p>门店利润 = 净收入 - 所有成本费用；EBITA = 门店利润 + 摊销折旧。</p>
+            <p>回报倍数 = EBITA × 经营月份数 ÷ 门店投入；年化收益率 = 回报倍数 ^ (12 ÷ 经营月份数) - 1。</p>
+          </div>
+
+          <form id="assumptionForm" class="control-stack">
+            <fieldset>
+              <legend>收入驱动</legend>
+              <label class="control">
+                <span>门店类型</span>
+                <select id="storeType" name="storeType" class="field-select">
+                  <option value="小型店">小型店</option>
+                  <option value="标准店" selected>标准店</option>
+                  <option value="大型店">大型店</option>
+                </select>
+              </label>
+              <label class="range-control">
+                <span>
+                  门店投入
+                  <strong id="investmentValue">86.5万</strong>
+                </span>
+                <input id="investment" name="investment" type="range" min="500000" max="2000000" step="1000" value="865000" />
+              </label>
+              <label class="control">
+                <span>AT 平均客单价</span>
+                <input id="ticket" name="ticket" type="number" min="0" step="0.1" value="32" />
+              </label>
+              <label class="control">
+                <span>ADT 日均客单数</span>
+                <input id="dailyOrders" name="dailyOrders" type="number" min="0" step="1" value="365" />
+              </label>
+              <label class="control">
+                <span>月经营天数</span>
+                <input id="operatingDays" name="operatingDays" type="number" min="0" max="31" step="0.01" value="30.4" />
+              </label>
+              <label class="range-control">
+                <span>
+                  外卖收入占比
+                  <strong id="deliveryShareValue">60.0%</strong>
+                </span>
+                <input id="deliveryShare" name="deliveryShare" type="range" min="0" max="90" step="1" value="60" />
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <legend>成本口径</legend>
+              <label class="range-control">
+                <span>
+                  税率
+                  <strong id="taxRateValue">6.0%</strong>
+                </span>
+                <input id="taxRate" name="taxRate" type="range" min="0" max="12" step="0.1" value="6" />
+              </label>
+              <label class="range-control">
+                <span>
+                  物料成本率
+                  <strong id="cogsRateValue">24.0%</strong>
+                </span>
+                <input id="cogsRate" name="cogsRate" type="range" min="5" max="45" step="0.1" value="24" />
+              </label>
+              <label class="range-control amount-range">
+                <span>
+                  人力成本率
+                  <strong id="wagesRateValue">20.4%</strong>
+                  <small id="wagesCostValue">¥0/月</small>
+                </span>
+                <input id="wagesRate" name="wagesRate" type="range" min="8" max="38" step="0.1" value="20.4" />
+              </label>
+              <label class="range-control">
+                <span>
+                  其他运营费用率
+                  <strong id="opexRateValue">2.7%</strong>
+                </span>
+                <input id="opexRate" name="opexRate" type="range" min="0" max="12" step="0.1" value="2.7" />
+              </label>
+              <label class="range-control">
+                <span>
+                  外卖服务费率
+                  <strong id="deliveryFeeRateValue">26.0%</strong>
+                </span>
+                <input id="deliveryFeeRate" name="deliveryFeeRate" type="range" min="0" max="35" step="0.1" value="26" />
+              </label>
+              <label class="range-control">
+                <span>
+                  总部管理费率
+                  <strong id="headOfficeRateValue">1.0%</strong>
+                </span>
+                <input id="headOfficeRate" name="headOfficeRate" type="range" min="0" max="6" step="0.1" value="1" />
+              </label>
+            </fieldset>
+
+            <fieldset>
+              <legend>固定费用</legend>
+              <div class="rent-mode-head">
+                <span>租赁成本</span>
+                <button id="rentModeToggle" class="ghost-button" type="button">切换租售比</button>
+              </div>
+              <label id="occupancyAmountControl" class="control">
+                <span>月租金额</span>
+                <input id="occupancy" name="occupancy" type="number" min="0" step="100" value="57198" />
+              </label>
+              <label id="occupancyRatioControl" class="range-control amount-range" hidden>
+                <span>
+                  租售比
+                  <strong id="occupancyRatioValue">16.3%</strong>
+                  <small id="occupancyCostValue">¥57,198/月</small>
+                </span>
+                <input id="occupancyRatio" name="occupancyRatio" type="range" min="0" max="35" step="0.1" value="16.3" />
+              </label>
+              <label class="range-control amount-range">
+                <span>
+                  水电费
+                  <strong id="utilitiesRateValue">0.0%</strong>
+                  <small id="utilitiesCostValue">¥5,000/月</small>
+                </span>
+                <input id="utilities" name="utilities" type="range" min="0" max="30000" step="100" value="5000" />
+              </label>
+              <label class="range-control amount-range">
+                <span>
+                  市场费用
+                  <strong id="marketingRateValue">0.0%</strong>
+                  <small id="marketingCostValue">¥500/月</small>
+                </span>
+                <input id="marketing" name="marketing" type="range" min="0" max="30000" step="100" value="500" />
+              </label>
+              <label class="control">
+                <span>摊销折旧月数</span>
+                <input id="depreciationMonths" name="depreciationMonths" type="number" min="1" step="1" value="59" />
+              </label>
+              <label class="control">
+                <span>经营月份数</span>
+                <input id="operationMonths" name="operationMonths" type="number" min="1" step="1" value="60" />
+              </label>
+            </fieldset>
+          </form>
+        </aside>
+
+        <article class="analysis-panel pnl-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">P&L</p>
+              <h2>单店经营损益</h2>
+            </div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>项目</th>
+                  <th>占比</th>
+                  <th>金额</th>
+                </tr>
+              </thead>
+              <tbody id="pnlRows"></tbody>
+            </table>
+          </div>
+        </article>
+          </section>
+
+          <section class="analytics-grid single">
+        <article class="analysis-panel">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">PROFIT BRIDGE</p>
+              <h2>收入至利润</h2>
+            </div>
+            <div class="chart-actions">
+              <button id="leverModalOpen" class="ghost-button" type="button">利润杠杆</button>
+              <span id="profitHealthBadge" class="status-badge">健康</span>
+            </div>
+          </div>
+          <div id="waterfallChart" class="waterfall-chart" aria-label="收入到利润瀑布图"></div>
+        </article>
+          </section>
+
+          <section class="analysis-grid heatmap-grid">
+        <article class="analysis-panel">
+          <div class="section-heading heatmap-heading">
+            <div>
+              <p class="eyebrow">SENSITIVITY HEATMAP</p>
+              <h2>热力图：敏感性分析</h2>
+            </div>
+            <div class="metric-tabs" role="tablist" aria-label="热力图指标切换">
+              <button class="metric-tab active" type="button" data-heatmap-metric="storeProfit">门店利润</button>
+              <button class="metric-tab" type="button" data-heatmap-metric="payback">回本周期</button>
+              <button class="metric-tab" type="button" data-heatmap-metric="roiMultiple">回报倍数</button>
+              <button class="metric-tab" type="button" data-heatmap-metric="annualReturn">年化收益率</button>
+            </div>
+          </div>
+          <div class="heatmap-shell">
+            <div id="heatmapChart" class="heatmap-chart" aria-label="订单数与客单价敏感性网格"></div>
+            <div id="heatmapTooltip" class="heatmap-tooltip" hidden></div>
+          </div>
+        </article>
+          </section>
+        </section>
+
+        <section id="cycleSection" class="dashboard-section" data-dashboard-section="cycle" hidden>
+          <header class="topbar">
+            <div class="brand-head">
+              <div class="brand-lockup" aria-label="煮叶 TEASURE">
+                <span class="brand-cn">煮叶</span>
+                <span class="brand-en">TEASURE</span>
+              </div>
+              <div class="title-block">
+                <p class="eyebrow">STORE OPERATING CYCLE</p>
+                <h1>周期模拟</h1>
+              </div>
+            </div>
+          </header>
+
+          <section class="analysis-panel cycle-store-panel" aria-label="周期模拟门店选择">
+            <div class="section-heading">
+              <div>
+                <p class="eyebrow">NEW STORE</p>
+                <h2>新门店</h2>
+              </div>
+              <div class="chart-actions">
+                <select id="cycleStoreSelect" class="store-select" aria-label="选择周期模拟门店">
+                  <option value="">新门店</option>
+                </select>
+                <button id="cycleSave" class="ghost-button" type="button">保存数据</button>
+              </div>
+            </div>
+            <div class="cycle-kpi-grid">
+              <div class="cycle-kpi">
+                <span>月营业额</span>
+                <strong id="cycleGrossSales">¥0</strong>
+              </div>
+              <div class="cycle-kpi">
+                <span>日均销售</span>
+                <strong id="cycleDailySales">¥0</strong>
+              </div>
+              <div class="cycle-kpi">
+                <span>EBITA</span>
+                <strong id="cycleEbitda">¥0</strong>
+              </div>
+              <div class="cycle-kpi">
+                <span>门店利润</span>
+                <strong id="cycleStoreProfit">¥0</strong>
+              </div>
+              <div class="cycle-kpi">
+                <span>回本周期</span>
+                <strong id="cyclePayback">0.0 月</strong>
+              </div>
+            </div>
+          </section>
+
+          <section class="cycle-grid">
+            <article class="analysis-panel cycle-panel">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">DAILY CURVE</p>
+                  <h2>天：时段销售占比</h2>
+                </div>
+                <div class="chart-actions day-cycle-actions">
+                  <div id="dayCycleSummary" class="cycle-benchmark"></div>
+                  <div class="cycle-action-buttons">
+                    <button id="cycleSettingsOpen" class="ghost-button" type="button">时段设置</button>
+                    <button id="dayAutoAlign" class="ghost-button" type="button">自动对齐</button>
+                  </div>
+                </div>
+              </div>
+              <div id="dayCycleChart" class="cycle-chart" aria-label="日内时段销售占比"></div>
+            </article>
+
+            <article class="analysis-panel cycle-panel">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">WEEKLY INDEX</p>
+                  <h2>周：日销售系数</h2>
+                </div>
+                <div class="chart-actions">
+                  <div id="weekCycleSummary" class="cycle-benchmark"></div>
+                  <button id="weekAutoAlign" class="ghost-button" type="button">自动对齐</button>
+                </div>
+              </div>
+              <div id="weekCycleChart" class="cycle-chart" aria-label="周内每日销售系数"></div>
+            </article>
+
+            <article class="analysis-panel cycle-panel wide">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">MONTHLY INDEX</p>
+                  <h2>月：全年销售占比</h2>
+                </div>
+                <div class="chart-actions">
+                  <div id="monthCycleSummary" class="cycle-benchmark"></div>
+                  <button id="monthAutoAlign" class="ghost-button" type="button">自动对齐</button>
+                </div>
+              </div>
+              <div id="monthCycleChart" class="cycle-chart month-chart" aria-label="月度销售占比"></div>
+              <div id="monthSummary" class="cycle-summary"></div>
+            </article>
+          </section>
+        </section>
+
+        <section id="compareSection" class="dashboard-section" data-dashboard-section="compare" hidden>
+          <header class="topbar">
+            <div class="brand-head">
+              <div class="brand-lockup" aria-label="煮叶 TEASURE">
+                <span class="brand-cn">煮叶</span>
+                <span class="brand-en">TEASURE</span>
+              </div>
+              <div class="title-block">
+                <p class="eyebrow">MULTI STORE BENCHMARK</p>
+                <h1>多店对比</h1>
+              </div>
+            </div>
+          </header>
+
+          <section class="compare-layout">
+            <section class="analysis-panel compare-store-panel">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">SAVED STORES</p>
+                  <h2>门店列表</h2>
+                </div>
+                <button id="compareRun" class="ghost-button" type="button">对比</button>
+              </div>
+              <div id="compareStoreList" class="compare-store-list"></div>
+              <div id="compareSelectionNote" class="compare-note">选择 2 个以上门店开始对比</div>
+            </section>
+
+            <section class="compare-results">
+              <article class="analysis-panel">
+                <div class="section-heading">
+                  <div>
+                    <p class="eyebrow">P&L SNAPSHOT</p>
+                    <h2>单店经营损益对比</h2>
+                  </div>
+                  <button id="comparePnlModeToggle" class="ghost-button" type="button" aria-pressed="false">占比%</button>
+                </div>
+                <div id="comparePnlChart" class="compare-chart empty-state">请选择多个门店后点击对比</div>
+              </article>
+
+              <article class="analysis-panel">
+                <div class="section-heading">
+                  <div>
+                    <p class="eyebrow">OPERATING CYCLE</p>
+                    <h2>周期对比</h2>
+                  </div>
+                  <div class="metric-tabs" role="tablist" aria-label="周期对比切换">
+                    <button class="metric-tab active" type="button" data-cycle-compare-mode="day">天</button>
+                    <button class="metric-tab" type="button" data-cycle-compare-mode="week">周</button>
+                    <button class="metric-tab" type="button" data-cycle-compare-mode="month">月</button>
+                  </div>
+                </div>
+                <div id="compareCycleChart" class="compare-cycle-chart empty-state">请选择多个门店后点击对比</div>
+              </article>
+
+              <article class="analysis-panel">
+                <div class="section-heading">
+                  <div>
+                    <p class="eyebrow">CAPABILITY MODEL</p>
+                    <h2>能力模型</h2>
+                  </div>
+                </div>
+                <div id="abilityModel" class="ability-model empty-state">请选择多个门店后点击对比</div>
+              </article>
+            </section>
+          </section>
+        </section>
+
+        <section id="locationSection" class="dashboard-section" data-dashboard-section="location" hidden>
+          <header class="topbar">
+            <div class="brand-head">
+              <div class="brand-lockup" aria-label="煮叶 TEASURE">
+                <span class="brand-cn">煮叶</span>
+                <span class="brand-en">TEASURE</span>
+              </div>
+              <div class="title-block">
+                <p class="eyebrow">LOCATION INTELLIGENCE</p>
+                <h1>选址分析</h1>
+              </div>
+            </div>
+          </header>
+
+          <section class="location-layout">
+            <article class="analysis-panel location-input-panel">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">SITE INPUT</p>
+                  <h2>区位录入</h2>
+                </div>
+                <div class="chart-actions">
+                  <button id="locationRowAdd" class="ghost-button" type="button">添加</button>
+                  <button id="locationAnalyze" class="ghost-button primary-action" type="button">分析</button>
+                </div>
+              </div>
+              <div class="location-input-head">
+                <span>目标门店</span>
+                <span>地址定位</span>
+                <span>操作</span>
+              </div>
+              <div id="locationInputRows" class="location-input-rows"></div>
+
+              <div class="location-tag-editor">
+                <div class="section-heading compact-heading">
+                  <div>
+                    <p class="eyebrow">EVALUATION TAGS</p>
+                    <h2>评估标签</h2>
+                  </div>
+                  <div class="location-tag-add">
+                    <input id="locationTagInput" type="text" placeholder="新增标签" />
+                    <button id="locationTagAdd" class="ghost-button" type="button">添加</button>
+                  </div>
+                </div>
+                <div id="locationTagList" class="location-tag-list"></div>
+              </div>
+            </article>
+
+            <article class="analysis-panel location-map-panel">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">MARKET MAP</p>
+                  <h2>区位地图</h2>
+                </div>
+                <div class="chart-actions">
+                  <button id="locationMapZoomOut" class="ghost-button map-zoom-button" type="button">−</button>
+                  <button id="locationMapZoomIn" class="ghost-button map-zoom-button" type="button">＋</button>
+                  <button id="locationCoverageOpen" class="ghost-button" type="button">覆盖半径 2km</button>
+                </div>
+              </div>
+              <div id="locationMap" class="location-map"></div>
+              <div class="location-map-footer">
+                <button id="locationInterferenceOpen" class="ghost-button primary-action" type="button">干扰模拟</button>
+                <span>按覆盖半径估算销售干扰，整体销售受影响。</span>
+              </div>
+            </article>
+
+            <article class="analysis-panel location-radar-panel">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">SITE RADAR</p>
+                  <h2>综合能力雷达</h2>
+                </div>
+              </div>
+              <div id="locationRadar" class="location-radar empty-state">请先加入一个区位</div>
+            </article>
+
+            <article class="analysis-panel location-result-panel">
+              <div class="section-heading">
+                <div>
+                  <p class="eyebrow">SITE ASSESSMENT</p>
+                  <h2>区位分析与对比</h2>
+                </div>
+              </div>
+              <div id="locationCards" class="location-card-grid empty-state">输入地址后加入分析</div>
+            </article>
+          </section>
+        </section>
+
+      <div id="leverModal" class="modal-backdrop" hidden>
+        <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="leverModalTitle">
+          <div class="modal-head">
+            <div>
+              <p class="eyebrow">LEVERS</p>
+              <h2 id="leverModalTitle">利润杠杆</h2>
+            </div>
+            <button id="leverModalClose" class="icon-button" type="button" aria-label="关闭">×</button>
+          </div>
+          <div id="sensitivityList" class="sensitivity-list"></div>
+        </div>
+      </div>
+
+      <div id="cycleSettingsModal" class="modal-backdrop" hidden>
+        <div class="modal-card compact-modal" role="dialog" aria-modal="true" aria-labelledby="cycleSettingsTitle">
+          <div class="modal-head">
+            <div>
+              <p class="eyebrow">TRADING HOURS</p>
+              <h2 id="cycleSettingsTitle">时段设置</h2>
+            </div>
+            <button id="cycleSettingsClose" class="icon-button" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="cycle-settings-grid">
+            <label class="control compact-control">
+              <span>开店时间</span>
+              <input id="cycleOpenTime" name="cycleOpenTime" type="time" step="1800" value="08:00" />
+            </label>
+            <label class="control compact-control">
+              <span>关店时间</span>
+              <input id="cycleCloseTime" name="cycleCloseTime" type="time" step="1800" value="22:00" />
+            </label>
+            <label class="control compact-control">
+              <span>时段单位（小时）</span>
+              <input id="cycleSlotHours" name="cycleSlotHours" type="number" min="0.5" max="6" step="0.5" value="2" />
+            </label>
+            <div class="cycle-stat">
+              <span>时段数量</span>
+              <strong id="cycleSlotCount">0</strong>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <div class="cycle-total-card">
+              <span>日内占比</span>
+              <strong id="dayShareTotal">100.0%</strong>
+            </div>
+            <button id="cycleSettingsDone" class="ghost-button" type="button">完成</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="locationAddressModal" class="modal-backdrop" hidden>
+        <div class="modal-card compact-modal" role="dialog" aria-modal="true" aria-labelledby="locationAddressTitle">
+          <div class="modal-head">
+            <div>
+              <p class="eyebrow">ADDRESS POSITIONING</p>
+              <h2 id="locationAddressTitle">地址定位</h2>
+            </div>
+            <button id="locationAddressClose" class="icon-button" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="location-address-modal-grid">
+            <label class="control compact-control">
+              <span>具体地址</span>
+              <input id="locationAddressSearch" type="text" placeholder="输入或确认具体地址" />
+            </label>
+            <div id="locationAddressPreview" class="location-address-preview"></div>
+          </div>
+          <div class="modal-actions">
+            <button id="locationAddressCancel" class="ghost-button" type="button">取消</button>
+            <button id="locationAddressConfirm" class="ghost-button primary-action" type="button">确认定位</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="locationCoverageModal" class="modal-backdrop" hidden>
+        <div class="modal-card save-modal-card" role="dialog" aria-modal="true" aria-labelledby="locationCoverageTitle">
+          <div class="modal-head">
+            <div>
+              <p class="eyebrow">COVERAGE AREA</p>
+              <h2 id="locationCoverageTitle">覆盖半径</h2>
+            </div>
+            <button id="locationCoverageClose" class="icon-button" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="save-modal-body">
+            <p>选择单个区位的覆盖半径，确认后会在地图上显示覆盖圈与相交区域。</p>
+            <label class="control compact-control">
+              <span>覆盖半径</span>
+              <select id="locationCoverageRadius" class="field-select">
+                <option value="1">1 公里</option>
+                <option value="2" selected>2 公里</option>
+                <option value="3">3 公里</option>
+                <option value="4">4 公里</option>
+                <option value="5">5 公里</option>
+              </select>
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button id="locationCoverageCancel" class="ghost-button" type="button">取消</button>
+            <button id="locationCoverageConfirm" class="ghost-button primary-action" type="button">确认显示</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="locationInterferenceModal" class="modal-backdrop" hidden>
+        <div class="modal-card interference-modal-card" role="dialog" aria-modal="true" aria-labelledby="locationInterferenceTitle">
+          <div class="modal-head">
+            <div>
+              <p class="eyebrow">INTERFERENCE SIMULATION</p>
+              <h2 id="locationInterferenceTitle">干扰模拟</h2>
+            </div>
+            <button id="locationInterferenceClose" class="icon-button" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="interference-note">
+            <p>假设覆盖范围内销售均匀分布，重叠区域销售减半；干扰作用于门店整体销售收入。</p>
+            <p>图示干扰比例 = 与其他覆盖圈交集面积 ÷ 本区位覆盖面积；实际计算使用滑轮比例：销售减损 = 原收入 × 干扰比例 ÷ 2；干扰后收入 = 原收入 - 销售减损。</p>
+          </div>
+          <div id="locationInterferenceBody" class="interference-body"></div>
+          <div class="modal-actions">
+            <button id="locationInterferenceCancel" class="ghost-button" type="button">关闭</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="storeSaveModal" class="modal-backdrop" hidden>
+        <div class="modal-card save-modal-card" role="dialog" aria-modal="true" aria-labelledby="storeSaveTitle">
+          <div class="modal-head">
+            <div>
+              <p id="storeSaveEyebrow" class="eyebrow">SAVE STORE</p>
+              <h2 id="storeSaveTitle">保存门店数据</h2>
+            </div>
+            <button id="storeSaveClose" class="icon-button" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="save-modal-body">
+            <p id="storeSaveMessage">确认保存当前经营假设？</p>
+            <label class="control compact-control">
+              <span>门店名称</span>
+              <input id="storeSaveName" name="storeSaveName" type="text" value="" />
+            </label>
+          </div>
+          <div class="modal-actions">
+            <button id="storeSaveCancel" class="ghost-button" type="button">取消</button>
+            <button id="storeSaveConfirm" class="ghost-button primary-action" type="button">确认保存</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="storeDeleteModal" class="modal-backdrop" hidden>
+        <div class="modal-card save-modal-card" role="dialog" aria-modal="true" aria-labelledby="storeDeleteTitle">
+          <div class="modal-head">
+            <div>
+              <p class="eyebrow">DELETE STORE</p>
+              <h2 id="storeDeleteTitle">删除门店</h2>
+            </div>
+            <button id="storeDeleteClose" class="icon-button" type="button" aria-label="关闭">×</button>
+          </div>
+          <div class="save-modal-body">
+            <p id="storeDeleteMessage">确认删除该门店？删除后经营模拟、周期模拟和多店对比中都不再显示。</p>
+          </div>
+          <div class="modal-actions">
+            <button id="storeDeleteCancel" class="ghost-button" type="button">取消</button>
+            <button id="storeDeleteConfirm" class="ghost-button danger-action" type="button">确认删除</button>
+          </div>
+        </div>
+      </div>
+    </main>
+    </div>
+
+    <script src="./app.js"></script>
+  </body>
+</html>
